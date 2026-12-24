@@ -528,10 +528,10 @@
   <canvas id="fx-canvas"></canvas>
 
   <!-- Background Audio Tracks -->
-  <audio id="bgm-intro" src="assets/bgm-intro.mp3" loop preload="auto"></audio>
-  <audio id="bgm-xmas" src="assets/bgm-xmas.mp3" loop preload="auto"></audio>
-  <audio id="bgm-memories" src="assets/bgm-memories.mp3" loop preload="auto"></audio>
-  <audio id="bgm-ending" src="assets/bgm-ending.mp3" loop preload="auto"></audio>
+  <audio id="bgm-intro" src="bgm-intro.mp3" loop preload="auto"></audio>
+  <audio id="bgm-xmas" src="bgm-xmas.mp3" loop preload="auto"></audio>
+  <audio id="bgm-memories" src="bgm-memories.mp3" loop preload="auto"></audio>
+  <audio id="bgm-ending" src="bgm-ending.mp3" loop preload="auto"></audio>
 
   <div class="stage">
     <div class="container">
@@ -651,7 +651,7 @@
   <script>
     const CONFIG = {
       name: "Kimaya",
-      bannerPhoto: "assets/photo1.jpeg",
+      bannerPhoto: "photo1.jpeg",
       introLines: [
         "Some days pass quietly on the calendar…",
         "And then there's <em>December 25th</em>—when <em>Kimaya</em> turns 11.",
@@ -659,30 +659,30 @@
       ],
       // photo1.jpeg is used in Banner & Collage only; photo 7 & 9 forced wide (broad: true)
       memorySlides: [
-        { base: "assets/photo2.jpeg", caption: "Sunshine in Yellow", note: "Twirling in yellow right in front of the heart arch.", noCrop: false, broad: true },
-        { base: "assets/photo3.jpeg", caption: "Sparkle & Pose", note: "Black sequins and full main-character energy.", noCrop: false, broad: false },
-        { base: "assets/photo4.jpeg", caption: "Diwali Glow", note: "Lighting up the diyas—and every corner around her.", noCrop: false, broad: false },
-        { base: "assets/photo5.jpeg", caption: "Quiet Magic", note: "So focused on making every little flame shine bright.", noCrop: false, broad: false },
-        { base: "assets/photo6.jpeg", caption: "Festive Queen", note: "Emerald green, mehndi, and that classic peace sign.", noCrop: false, broad: false },
-        { base: "assets/photo7.jpeg", caption: "Pure Love", note: "The sweetest bond and warmest smile in one frame.", noCrop: false, broad: true },
-        { base: "assets/photo8.jpeg", caption: "Double Trouble", note: "Peace signs, sparkles, and the coolest duo.", noCrop: false, broad: true },
-        { base: "assets/photo9.jpeg", caption: "Sunny Side Up", note: "Cute bow shades and the best outdoor selfie vibes.", noCrop: false, broad: true },
-        { base: "assets/photo10.jpeg", caption: "Sparkler Girl", note: "Here's to a bright, sparkling 11th year ahead!", noCrop: false, broad: true },
-        { base: "assets/photo11.jpeg", caption: "Family First", note: "Surrounded by the people who love her most.", noCrop: false, broad: true }
+        { base: "photo2.jpeg", caption: "Sunshine in Yellow", note: "Twirling in yellow right in front of the heart arch.", noCrop: false, broad: true },
+        { base: "photo3.jpeg", caption: "Sparkle & Pose", note: "Black sequins and full main-character energy.", noCrop: false, broad: false },
+        { base: "photo4.jpeg", caption: "Diwali Glow", note: "Lighting up the diyas—and every corner around her.", noCrop: false, broad: false },
+        { base: "photo5.jpeg", caption: "Quiet Magic", note: "So focused on making every little flame shine bright.", noCrop: false, broad: false },
+        { base: "photo6.jpeg", caption: "Festive Queen", note: "Emerald green, mehndi, and that classic peace sign.", noCrop: false, broad: false },
+        { base: "photo7.jpeg", caption: "Pure Love", note: "The sweetest bond and warmest smile in one frame.", noCrop: false, broad: true },
+        { base: "photo8.jpeg", caption: "Double Trouble", note: "Peace signs, sparkles, and the coolest duo.", noCrop: false, broad: true },
+        { base: "photo9.jpeg", caption: "Sunny Side Up", note: "Cute bow shades and the best outdoor selfie vibes.", noCrop: false, broad: true },
+        { base: "photo10.jpeg", caption: "Sparkler Girl", note: "Here's to a bright, sparkling 11th year ahead!", noCrop: false, broad: true },
+        { base: "photo11.jpeg", caption: "Family First", note: "Surrounded by the people who love her most.", noCrop: false, broad: true }
       ],
       // All 11 photos in the Complete Wall (photo 1, 7, 9 get broader framing; last 3 centered)
       collagePhotos: [
-        { base: "assets/photo1.jpeg", caption: "Rustic Vibes", broad: true },
-        { base: "assets/photo2.jpeg", caption: "Sunshine in Yellow", broad: false },
-        { base: "assets/photo3.jpeg", caption: "Sparkle & Pose", broad: false },
-        { base: "assets/photo4.jpeg", caption: "Diwali Glow", broad: false },
-        { base: "assets/photo5.jpeg", caption: "Quiet Magic", broad: false },
-        { base: "assets/photo6.jpeg", caption: "Festive Queen", broad: false },
-        { base: "assets/photo7.jpeg", caption: "Pure Love", broad: true },
-        { base: "assets/photo8.jpeg", caption: "Double Trouble", broad: false },
-        { base: "assets/photo9.jpeg", caption: "Sunny Side Up", broad: true },
-        { base: "assets/photo10.jpeg", caption: "Sparkler Girl", broad: false },
-        { base: "assets/photo11.jpeg", caption: "Family First", broad: false }
+        { base: "photo1.jpeg", caption: "Rustic Vibes", broad: true },
+        { base: "photo2.jpeg", caption: "Sunshine in Yellow", broad: false },
+        { base: "photo3.jpeg", caption: "Sparkle & Pose", broad: false },
+        { base: "photo4.jpeg", caption: "Diwali Glow", broad: false },
+        { base: "photo5.jpeg", caption: "Quiet Magic", broad: false },
+        { base: "photo6.jpeg", caption: "Festive Queen", broad: false },
+        { base: "photo7.jpeg", caption: "Pure Love", broad: true },
+        { base: "photo8.jpeg", caption: "Double Trouble", broad: false },
+        { base: "photo9.jpeg", caption: "Sunny Side Up", broad: true },
+        { base: "photo10.jpeg", caption: "Sparkler Girl", broad: false },
+        { base: "photo11.jpeg", caption: "Family First", broad: false }
       ],
       letterTitle: "Happy 11th Birthday, Kimaya! ✨",
       letterBody: `Hey Kimaya—officially 11 today!
