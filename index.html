@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>December 25 · Happy 11th Birthday, Kimaya!</title>
+  <style>
+    :root {
+      --bg-dark: #060a16;
+      --card-bg: rgba(11, 17, 34, 0.92);
+      --gold: #f6d38b;
+      --gold-soft: rgba(246, 211, 139, 0.35);
+      --text-main: #f8fafc;
+      --text-dim: #cbd5e1;
+      --border-soft: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #18233f 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    #ambient-canvas, #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #ambient-canvas { z-index: 0; }
+    #fx-canvas { z-index: 999; }
+
+    .stage {
+      width: 100%;
+      max-width: 440px;
+      z-index: 2;
+    }
+
+    .container {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(14px);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--gold), #e8d5ff);
+      transition: width 0.5s ease;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .date-badge {
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      color: var(--gold);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .music-btn {
+      background: rgba(246, 211, 139, 0.12);
+      border: 1px solid var(--gold-soft);
+      color: var(--gold);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .screen {
+      display: none;
+      padding: 24px 18px;
+      min-height: 470px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      animation: fadeIn 0.5s ease;
+    }
+    .screen.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .serif-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 1.8rem;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    .kicker {
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      background: linear-gradient(135deg, #f6d38b, #f0b865);
+      color: #111827;
+      border: none;
+      padding: 13px 28px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(246, 211, 139, 0.24);
+      transition: transform 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+
+    .btn-pill-dark {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .btn-pill-dark:hover { background: rgba(255, 255, 255, 0.12); }
+    .btn-pill-dark:active { transform: scale(0.96); }
+
+    /* SCREEN 0: ENTRY COVER PAGE */
+    .entry-seal {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-soft);
+      background: radial-gradient(circle, rgba(246, 211, 139, 0.18), rgba(15, 23, 42, 0.7));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin-bottom: 18px;
+      box-shadow: 0 0 28px rgba(246, 211, 139, 0.2);
+    }
+    .entry-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 2.1rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .entry-sub {
+      font-size: 0.92rem;
+      color: var(--text-dim);
+      max-width: 280px;
+      line-height: 1.55;
+      margin-bottom: 28px;
+    }
+
+    /* SCREEN 1: MIDNIGHT ARCHIVE INTRO */
+    .intro-text {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.32rem;
+      line-height: 1.6;
+      color: var(--text-main);
+      max-width: 330px;
+      min-height: 105px;
+      margin: 18px 0 30px;
+    }
+    .intro-text em {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    /* SCREEN 2: SANTA SLEIGH */
+    .santa-stage {
+      width: 100%;
+      height: 330px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #0b132b 0%, #050814 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .santa-chariot {
+      position: absolute;
+      top: 52px;
+      left: -320px;
+      font-size: 2.8rem;
+      white-space: nowrap;
+      z-index: 20;
+      opacity: 0;
+      filter: drop-shadow(0 0 18px rgba(246, 211, 139, 0.85));
+      pointer-events: none;
+    }
+    .santa-chariot.round {
+      animation: chariotFullRound 6.4s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+    }
+    @keyframes chariotFullRound {
+      0%   { opacity: 0; left: -260px; top: 140px; transform: scale(0.85); }
+      12%  { opacity: 1; left: 25%; top: 55px; transform: scale(1); }
+      45%  { opacity: 1; left: 75%; top: 145px; transform: scale(1.05); }
+      75%  { opacity: 1; left: 20%; top: 220px; transform: scale(0.95); }
+      100% { opacity: 0; left: 115%; top: 70px; transform: scale(0.85); }
+    }
+    .santa-bubble {
+      position: relative;
+      z-index: 5;
+      padding: 14px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(246, 211, 139, 0.35);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--gold);
+      font-style: italic;
+      font-size: 0.96rem;
+      max-width: 86%;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    .santa-bubble.show { opacity: 1; }
+
+    /* SCREEN 3: BIRTHDAY WISH BANNER (photo1 made broad edge-to-edge) */
+    .banner-split {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 22px;
+      background: linear-gradient(150deg, rgba(246, 211, 139, 0.14), rgba(167, 139, 250, 0.12));
+      border: 1px solid var(--gold-soft);
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    .banner-photo-side {
+      flex: 0 0 52%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(246, 211, 139, 0.55);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+      background: #0b132b;
+    }
+    #banner-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: center top;
+    }
+    .banner-text-side {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+    .banner-text-side h2 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      color: var(--gold);
+      font-size: 1.55rem;
+      line-height: 1.15;
+    }
+    .banner-text-side p {
+      font-size: 0.84rem;
+      color: var(--text-dim);
+      line-height: 1.48;
+    }
+    .banner-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .pill {
+      font-size: 0.68rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-main);
+    }
+
+    /* SCREEN 4: POLAROID MEMORY SLIDESHOW */
+    .polaroid-stage {
+      width: 100%;
+      max-width: 340px;
+      background: #f8fafc;
+      padding: 12px 12px 18px 12px;
+      border-radius: 14px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      margin-bottom: 18px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .polaroid-stage.switching {
+      opacity: 0;
+      transform: scale(0.96) translateY(6px);
+    }
+    .polaroid-img-box {
+      width: 100%;
+      aspect-ratio: 1 / 1.05;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #0f172a;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .polaroid-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+    /* Force wide edge-to-edge fill for photo 1, 7, 9 */
+    .polaroid-img-box img.broad-fit {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none !important;
+      max-height: none !important;
+      object-fit: cover !important;
+      object-position: center 20% !important;
+    }
+    /* Prevent cropping on photo 2, 8, 10, 11 */
+    .polaroid-img-box img.no-crop {
+      object-fit: contain;
+      object-position: center;
+      background: #0f172a;
+    }
+    .pol-caption {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+    .pol-note {
+      font-size: 0.88rem;
+      color: #475569;
+    }
+    .mem-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    /* SCREEN 5: THE COMPLETE WALL (11 PHOTOS, LAST 3 CENTERED) */
+    .wall-sub {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+    }
+    .complete-wall {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 2px;
+      margin-bottom: 20px;
+    }
+    .wall-tile {
+      width: calc(25% - 6px);
+      background: #f8fafc;
+      padding: 4px 4px 10px 4px;
+      border-radius: 6px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.25s ease, z-index 0s;
+      position: relative;
+      z-index: 1;
+    }
+    .wall-tile:nth-child(4n+1) { transform: rotate(-4deg); }
+    .wall-tile:nth-child(4n+2) { transform: rotate(3deg); }
+    .wall-tile:nth-child(4n+3) { transform: rotate(-2.5deg); }
+    .wall-tile:nth-child(4n)   { transform: rotate(4deg); }
+
+    /* Broad framing on photo 1, 7, 9 in wall too */
+    .wall-tile.broad-tile img {
+      object-fit: cover;
+      object-position: center 20%;
+    }
+    .wall-tile.active-pop {
+      transform: scale(1.28) rotate(0deg);
+      z-index: 30;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78);
+    }
+    .wall-tile img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 3px;
+      display: block;
+    }
+    .wall-tile span {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.56rem;
+      color: #1e293b;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* SCREEN 6: DEDICATED LETTER PAGE */
+    .wish-column {
+      width: 100%;
+      padding: 24px 20px;
+      border-radius: 22px;
+      border: 1px solid var(--gold-soft);
+      background: linear-gradient(180deg, rgba(25, 34, 62, 0.9), rgba(11, 17, 34, 0.95));
+      text-align: left;
+      line-height: 1.7;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+    .wish-column h3 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      color: var(--gold);
+      font-size: 1.32rem;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    #letter-body {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      white-space: pre-line;
+    }
+
+    /* SCREEN 7: FINALE */
+    .finale-card {
+      width: 100%;
+      padding: 28px 20px;
+      border-radius: 22px;
+      border: 1px solid var(--gold);
+      background: radial-gradient(circle at top, rgba(246, 211, 139, 0.18), rgba(15, 23, 42, 0.94));
+      box-shadow: 0 0 36px rgba(246, 211, 139, 0.18);
+      margin-bottom: 18px;
+    }
+    .candle-emoji {
+      font-size: 3rem;
+      margin-bottom: 10px;
+      animation: floatGlow 2.2s ease-in-out infinite;
+    }
+    @keyframes floatGlow {
+      0%, 100% { transform: translateY(0); filter: drop-shadow(0 0 8px rgba(246, 211, 139, 0.5)); }
+      50% { transform: translateY(-6px); filter: drop-shadow(0 0 20px rgba(246, 211, 139, 0.95)); }
+    }
+    .finale-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 1.5rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .finale-msg {
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+    .finale-stamp {
+      font-size: 0.76rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #e9d5ff;
+    }
+
+    .footer {
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 0.68rem;
+      letter-spacing: 1.6px;
+      color: rgba(246, 211, 139, 0.78);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      text-transform: uppercase;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="ambient-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Background Audio Tracks -->
+  <audio id="bgm-intro" src="assets/bgm-intro.mp3" loop preload="auto"></audio>
+  <audio id="bgm-xmas" src="assets/bgm-xmas.mp3" loop preload="auto"></audio>
+  <audio id="bgm-memories" src="assets/bgm-memories.mp3" loop preload="auto"></audio>
+  <audio id="bgm-ending" src="assets/bgm-ending.mp3" loop preload="auto"></audio>
+
+  <div class="stage">
+    <div class="container">
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="topbar">
+        <div class="date-badge" id="top-badge">December 25</div>
+        <button class="music-btn" id="music-toggle" type="button">♪ Music Off</button>
+      </div>
+
+      <!-- SCREEN 0: ENTRY PAGE -->
+      <section class="screen active" id="screen-entry">
+        <div class="entry-seal">✨</div>
+        <div class="kicker">Midnight Archive · Edition XI</div>
+        <div class="entry-title">For Kimaya</div>
+        <p class="entry-sub">
+          A little December 25th corner saved just for you. Turn up the sound when you're ready.
+        </p>
+        <button class="btn" id="enter-btn" type="button">Open Archive ✨</button>
+      </section>
+
+      <!-- SCREEN 1: MIDNIGHT ARCHIVE INTRO -->
+      <section class="screen" id="screen-intro">
+        <div class="kicker">Midnight Archive · Turning 11</div>
+        <div class="intro-text" id="intro-line"></div>
+        <button class="btn" id="intro-next" type="button">Continue →</button>
+      </section>
+
+      <!-- SCREEN 2: SANTA SLEIGH -->
+      <section class="screen" id="screen-santa">
+        <div class="santa-stage">
+          <div class="santa-chariot" id="santa-chariot">🎅🛷🦌🦌</div>
+          <div class="santa-bubble" id="santa-bubble">A sleigh circles the December sky…</div>
+        </div>
+        <button class="btn" id="to-banner" type="button">Open Your Birthday Wish 🎁</button>
+      </section>
+
+      <!-- SCREEN 3: BIRTHDAY WISH BANNER (photo1.jpeg — broad edge-to-edge) -->
+      <section class="screen" id="screen-banner">
+        <div class="banner-split">
+          <div class="banner-photo-side">
+            <img id="banner-img" alt="Kimaya Birthday Banner" />
+          </div>
+          <div class="banner-text-side">
+            <div class="kicker" style="margin-bottom:0;">Happy 11th Birthday</div>
+            <h2 id="reward-name">Kimaya</h2>
+            <p>
+              Born on the most magical day of the year—with enough spark to outshine Santa himself.
+            </p>
+            <div class="banner-pill-row">
+              <span class="pill">💃 Dance</span>
+              <span class="pill">🏊‍♀️ Swim</span>
+              <span class="pill">🎨 Art</span>
+              <span class="pill">🥋 TKD</span>
+            </div>
+          </div>
+        </div>
+        <button class="btn" id="to-memories" type="button">Open Her Moments ✨</button>
+      </section>
+
+      <!-- SCREEN 4: POLAROID MEMORY SLIDESHOW (photo2–photo11) -->
+      <section class="screen" id="screen-memories">
+        <div class="serif-title" style="font-size:1.65rem; margin-bottom:14px;">Kimaya's Era</div>
+        <div class="polaroid-stage" id="polaroid-stage">
+          <div class="polaroid-img-box">
+            <img id="mem-img" alt="Memory Photo" />
+          </div>
+          <div class="pol-caption" id="mem-caption"></div>
+          <div class="pol-note" id="mem-note"></div>
+        </div>
+        <div class="mem-bar">
+          <button class="btn-pill-dark" id="mem-play-toggle" type="button">Pause</button>
+          <button class="btn-pill-dark" id="mem-next" type="button">Next →</button>
+        </div>
+        <button class="btn" id="to-wall" type="button" style="width:100%;">See the Complete Wall →</button>
+      </section>
+
+      <!-- SCREEN 5: THE COMPLETE WALL (ALL 11 PHOTOS, LAST 3 CENTERED) -->
+      <section class="screen" id="screen-wall">
+        <div class="serif-title" style="font-size:1.7rem;">Kimaya's Archive Wall</div>
+        <div class="wall-sub">Every frame together. Tap any photo to bring it forward.</div>
+        <div class="complete-wall" id="complete-wall"></div>
+        <button class="btn" id="to-letter" type="button" style="width:100%;">Read Your Birthday Letter 💌</button>
+      </section>
+
+      <!-- SCREEN 6: DEDICATED LETTER PAGE -->
+      <section class="screen" id="screen-letter">
+        <div class="kicker">A Note for Kimaya</div>
+        <div class="wish-column">
+          <h3 id="letter-sal"></h3>
+          <div id="letter-body"></div>
+        </div>
+        <button class="btn" id="to-finale" type="button">Light the 11th Wish 🕯️</button>
+      </section>
+
+      <!-- SCREEN 7: UNIQUE FINALE -->
+      <section class="screen" id="screen-finale">
+        <div class="finale-card">
+          <div class="candle-emoji">🎂✨</div>
+          <div class="finale-title">Make a Wish, Kimaya!</div>
+          <div class="finale-msg">
+            Close your eyes for 3 seconds and wish for the biggest, brightest, most fun 11th year ever.
+            May every dance, swim, sketch, and taekwondo kick bring you closer to your dreams.
+          </div>
+          <div class="finale-stamp">Archive Sealed · December 25, 2026</div>
+        </div>
+        <button class="btn-pill-dark" id="confetti-btn" type="button" style="margin-bottom:10px;">🎆 More Sparkles</button>
+        <button class="btn-pill-dark" id="replay-btn" type="button">Replay</button>
+      </section>
+
+      <div class="footer">Crafted with chaos &amp; love · Massi, Mausa ji &amp; Cousins</div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      name: "Kimaya",
+      bannerPhoto: "assets/photo1.jpeg",
+      introLines: [
+        "Some days pass quietly on the calendar…",
+        "And then there's <em>December 25th</em>—when <em>Kimaya</em> turns 11.",
+        "I made a small midnight archive just for you."
+      ],
+      // photo1.jpeg is used in Banner & Collage only; photo 7 & 9 forced wide (broad: true)
+      memorySlides: [
+        { base: "assets/photo2.jpeg", caption: "Sunshine in Yellow", note: "Twirling in yellow right in front of the heart arch.", noCrop: false, broad: true },
+        { base: "assets/photo3.jpeg", caption: "Sparkle & Pose", note: "Black sequins and full main-character energy.", noCrop: false, broad: false },
+        { base: "assets/photo4.jpeg", caption: "Diwali Glow", note: "Lighting up the diyas—and every corner around her.", noCrop: false, broad: false },
+        { base: "assets/photo5.jpeg", caption: "Quiet Magic", note: "So focused on making every little flame shine bright.", noCrop: false, broad: false },
+        { base: "assets/photo6.jpeg", caption: "Festive Queen", note: "Emerald green, mehndi, and that classic peace sign.", noCrop: false, broad: false },
+        { base: "assets/photo7.jpeg", caption: "Pure Love", note: "The sweetest bond and warmest smile in one frame.", noCrop: false, broad: true },
+        { base: "assets/photo8.jpeg", caption: "Double Trouble", note: "Peace signs, sparkles, and the coolest duo.", noCrop: false, broad: true },
+        { base: "assets/photo9.jpeg", caption: "Sunny Side Up", note: "Cute bow shades and the best outdoor selfie vibes.", noCrop: false, broad: true },
+        { base: "assets/photo10.jpeg", caption: "Sparkler Girl", note: "Here's to a bright, sparkling 11th year ahead!", noCrop: false, broad: true },
+        { base: "assets/photo11.jpeg", caption: "Family First", note: "Surrounded by the people who love her most.", noCrop: false, broad: true }
+      ],
+      // All 11 photos in the Complete Wall (photo 1, 7, 9 get broader framing; last 3 centered)
+      collagePhotos: [
+        { base: "assets/photo1.jpeg", caption: "Rustic Vibes", broad: true },
+        { base: "assets/photo2.jpeg", caption: "Sunshine in Yellow", broad: false },
+        { base: "assets/photo3.jpeg", caption: "Sparkle & Pose", broad: false },
+        { base: "assets/photo4.jpeg", caption: "Diwali Glow", broad: false },
+        { base: "assets/photo5.jpeg", caption: "Quiet Magic", broad: false },
+        { base: "assets/photo6.jpeg", caption: "Festive Queen", broad: false },
+        { base: "assets/photo7.jpeg", caption: "Pure Love", broad: true },
+        { base: "assets/photo8.jpeg", caption: "Double Trouble", broad: false },
+        { base: "assets/photo9.jpeg", caption: "Sunny Side Up", broad: true },
+        { base: "assets/photo10.jpeg", caption: "Sparkler Girl", broad: false },
+        { base: "assets/photo11.jpeg", caption: "Family First", broad: false }
+      ],
+      letterTitle: "Happy 11th Birthday, Kimaya! ✨",
+      letterBody: `Hey Kimaya—officially 11 today!
+
+Honestly, sharing your birthday with Santa already puts you in the cool club, but you somehow manage to be even more iconic all on your own. Whether you're owning the dance floor, flying through the swimming pool, bringing your imagination to life in your sketchbook, or showing off those fearless taekwondo kicks, you're unstoppable.
+
+Keep being loud, creative, brave, and totally yourself. We're always cheering the loudest for you—have the happiest 11th birthday ever!`
+    };
+
+    function loadImg(imgEl, basePath) {
+      imgEl.onerror = () => {
+        imgEl.src = 'https://placehold.co/320x400/0f172a/f6d38b?text=Photo';
+      };
+      imgEl.src = basePath;
+    }
+
+    document.getElementById('reward-name').textContent = CONFIG.name;
+    document.getElementById('letter-sal').textContent = CONFIG.letterTitle;
+    document.getElementById('letter-body').textContent = CONFIG.letterBody;
+    loadImg(document.getElementById('banner-img'), CONFIG.bannerPhoto);
+
+    // Populate tappable Complete Wall (all 11 photos; last 3 auto-centered)
+    const wall = document.getElementById('complete-wall');
+    CONFIG.collagePhotos.forEach(item => {
+      const tile = document.createElement('div');
+      tile.className = item.broad ? 'wall-tile broad-tile' : 'wall-tile';
+      const img = document.createElement('img');
+      img.alt = item.caption;
+      loadImg(img, item.base);
+      const cap = document.createElement('span');
+      cap.textContent = item.caption;
+      tile.appendChild(img);
+      tile.appendChild(cap);
+      tile.addEventListener('click', () => {
+        const wasActive = tile.classList.contains('active-pop');
+        document.querySelectorAll('.wall-tile').forEach(t => t.classList.remove('active-pop'));
+        if (!wasActive) tile.classList.add('active-pop');
+      });
+      wall.appendChild(tile);
+    });
+
+    // Audio controller
+    const tracks = {
+      intro: document.getElementById('bgm-intro'),
+      xmas: document.getElementById('bgm-xmas'),
+      memories: document.getElementById('bgm-memories'),
+      ending: document.getElementById('bgm-ending')
+    };
+    let musicOn = false;
+    let activeTrackKey = 'intro';
+    const musicBtn = document.getElementById('music-toggle');
+
+    function playTrack(key) {
+      activeTrackKey = key;
+      Object.entries(tracks).forEach(([k, audio]) => {
+        if (k === key && musicOn) {
+          audio.play().catch(() => {});
+        } else {
+          audio.pause();
+        }
+      });
+    }
+
+    musicBtn.addEventListener('click', () => {
+      musicOn = !musicOn;
+      musicBtn.textContent = musicOn ? '♪ Music On' : '♪ Music Off';
+      playTrack(activeTrackKey);
+    });
+
+    // Screen Navigation
+    const screens = {
+      entry: document.getElementById('screen-entry'),
+      intro: document.getElementById('screen-intro'),
+      santa: document.getElementById('screen-santa'),
+      banner: document.getElementById('screen-banner'),
+      memories: document.getElementById('screen-memories'),
+      wall: document.getElementById('screen-wall'),
+      letter: document.getElementById('screen-letter'),
+      finale: document.getElementById('screen-finale')
+    };
+    const progressFill = document.getElementById('progress-fill');
+    const topBadge = document.getElementById('top-badge');
+
+    let memTimer = null;
+    let memPlaying = true;
+    const memPlayBtn = document.getElementById('mem-play-toggle');
+
+    function stopMemAuto() {
+      if (memTimer) {
+        clearInterval(memTimer);
+        memTimer = null;
+      }
+    }
+
+    function startMemAuto() {
+      stopMemAuto();
+      if (!memPlaying) return;
+      memTimer = setInterval(() => {
+        memIdx = (memIdx + 1) % CONFIG.memorySlides.length;
+        renderMemory();
+      }, 3200);
+    }
+
+    function showScreen(key, pct, trackKey, badgeText) {
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[key].classList.add('active');
+      progressFill.style.width = pct + '%';
+      if (badgeText) topBadge.textContent = badgeText;
+      if (trackKey) playTrack(trackKey);
+      if (key === 'memories') startMemAuto();
+      else stopMemAuto();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Entry Page Button
+    document.getElementById('enter-btn').addEventListener('click', () => {
+      if (!musicOn) {
+        musicOn = true;
+        musicBtn.textContent = '♪ Music On';
+      }
+      introIdx = 0;
+      introLine.innerHTML = CONFIG.introLines[0];
+      showScreen('intro', 20, 'intro', 'December 25');
+    });
+
+    // Intro Sequence
+    let introIdx = 0;
+    const introLine = document.getElementById('intro-line');
+    introLine.innerHTML = CONFIG.introLines[0];
+
+    document.getElementById('intro-next').addEventListener('click', () => {
+      introIdx++;
+      if (introIdx < CONFIG.introLines.length) {
+        introLine.innerHTML = CONFIG.introLines[introIdx];
+      } else {
+        showScreen('santa', 34, 'xmas', 'December 25');
+        const chariot = document.getElementById('santa-chariot');
+        const bub = document.getElementById('santa-bubble');
+        chariot.classList.remove('round');
+        void chariot.offsetWidth;
+        bub.classList.remove('show');
+        setTimeout(() => {
+          chariot.classList.add('round');
+          bub.textContent = "A sleigh circles the December sky…";
+          bub.classList.add('show');
+        }, 300);
+        setTimeout(() => {
+          bub.textContent = "Completing its round with a wish for Kimaya.";
+        }, 3200);
+      }
+    });
+
+    document.getElementById('to-banner').addEventListener('click', () => {
+      showScreen('banner', 46, 'xmas', 'Happy 11th Birthday');
+    });
+
+    // Memories Polaroid Slideshow
+    let memIdx = 0;
+    const polStage = document.getElementById('polaroid-stage');
+    const memImg = document.getElementById('mem-img');
+    const memCaption = document.getElementById('mem-caption');
+    const memNote = document.getElementById('mem-note');
+
+    function renderMemory(instant = false) {
+      const update = () => {
+        const slide = CONFIG.memorySlides[memIdx];
+        memImg.classList.toggle('no-crop', Boolean(slide.noCrop));
+        memImg.classList.toggle('broad-fit', Boolean(slide.broad));
+        loadImg(memImg, slide.base);
+        memCaption.textContent = slide.caption;
+        memNote.textContent = slide.note;
+        topBadge.textContent = `Moment ${memIdx + 1} of ${CONFIG.memorySlides.length}`;
+        polStage.classList.remove('switching');
+      };
+      if (instant) update();
+      else {
+        polStage.classList.add('switching');
+        setTimeout(update, 220);
+      }
+    }
+
+    document.getElementById('to-memories').addEventListener('click', () => {
+      memIdx = 0;
+      memPlaying = true;
+      memPlayBtn.textContent = 'Pause';
+      renderMemory(true);
+      showScreen('memories', 60, 'memories', `Moment 1 of ${CONFIG.memorySlides.length}`);
+    });
+
+    memPlayBtn.addEventListener('click', () => {
+      memPlaying = !memPlaying;
+      memPlayBtn.textContent = memPlaying ? 'Pause' : 'Play';
+      if (memPlaying) startMemAuto();
+      else stopMemAuto();
+    });
+
+    document.getElementById('mem-next').addEventListener('click', () => {
+      memIdx = (memIdx + 1) % CONFIG.memorySlides.length;
+      renderMemory();
+      startMemAuto();
+    });
+
+    document.getElementById('to-wall').addEventListener('click', () => {
+      document.querySelectorAll('.wall-tile').forEach(t => t.classList.remove('active-pop'));
+      showScreen('wall', 74, 'ending', 'The Complete Wall');
+    });
+
+    document.getElementById('to-letter').addEventListener('click', () => {
+      showScreen('letter', 88, 'ending', 'Birthday Letter');
+    });
+
+    document.getElementById('to-finale').addEventListener('click', () => {
+      showScreen('finale', 100, 'ending', 'Make a Wish');
+      launchSparkles();
+    });
+
+    document.getElementById('confetti-btn').addEventListener('click', launchSparkles);
+
+    document.getElementById('replay-btn').addEventListener('click', () => {
+      showScreen('entry', 10, 'intro', 'December 25');
+    });
+
+    // Ambient snow/stars & FX sparkles
+    const ambCanvas = document.getElementById('ambient-canvas');
+    const ambCtx = ambCanvas.getContext('2d');
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let stars = [];
+    let particles = [];
+
+    function resizeAll() {
+      ambCanvas.width = window.innerWidth;
+      ambCanvas.height = window.innerHeight;
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+      stars = Array.from({ length: 55 }, () => ({
+        x: Math.random() * ambCanvas.width,
+        y: Math.random() * ambCanvas.height,
+        r: Math.random() * 1.8 + 0.6,
+        vy: Math.random() * 0.4 + 0.15,
+        a: Math.random() * 0.6 + 0.2
+      }));
+    }
+
+    function launchSparkles() {
+      const colors = ['#f6d38b', '#e8d5ff', '#f472b6', '#ffffff', '#93c5fd'];
+      for (let i = 0; i < 65; i++) {
+        particles.push({
+          x: fxCanvas.width / 2,
+          y: fxCanvas.height * 0.42,
+          vx: (Math.random() - 0.5) * 9,
+          vy: (Math.random() - 0.7) * 9,
+          size: Math.random() * 4 + 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        });
+      }
+    }
+
+    resizeAll();
+    window.addEventListener('resize', resizeAll);
+
+    function animate() {
+      ambCtx.clearRect(0, 0, ambCanvas.width, ambCanvas.height);
+      stars.forEach(s => {
+        ambCtx.beginPath();
+        ambCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ambCtx.fillStyle = `rgba(255, 255, 255, ${s.a})`;
+        ambCtx.fill();
+        s.y += s.vy;
+        if (s.y > ambCanvas.height) {
+          s.y = -4;
+          s.x = Math.random() * ambCanvas.width;
+        }
+      });
+
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      particles = particles.filter(p => p.life > 0.02);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.16;
+        p.life -= 0.014;
+        fxCtx.globalAlpha = Math.max(p.life, 0);
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fxCtx.fill();
+      });
+      fxCtx.globalAlpha = 1;
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
